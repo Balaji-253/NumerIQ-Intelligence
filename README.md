@@ -60,19 +60,6 @@ The backend exposes inference capabilities through FastAPI. A React and TypeScri
 
 The repository also contains model training, evaluation, experimental decoding implementations, automated tests, and a legacy Streamlit interface.
 
-### Project status
-
-| Area | Current status |
-|---|---|
-| CNN training and evaluation | Implemented |
-| Single-digit inference API | Implemented and integration-tested |
-| Sequence recognition API | Implemented and integration-tested |
-| Experimental segmentation and decoding | Implemented |
-| FastAPI backend | Implemented |
-| React + TypeScript frontend | Under active development |
-| Automated test suite | 137 tests passed in the last recorded full run |
-
-
 ---
 
 ## 2. Problem Statement
