@@ -71,10 +71,7 @@ The repository also contains model training, evaluation, experimental decoding i
 | FastAPI backend | Implemented |
 | React + TypeScript frontend | Under active development |
 | Automated test suite | 137 tests passed in the last recorded full run |
-| Production deployment | Not yet completed |
-| Independent multi-writer validation | Pending |
 
-This is an actively developed engineering project. It is not currently presented as a certified or production-validated OCR system.
 
 ---
 
@@ -141,8 +138,6 @@ The sequence pipeline analyzes an image containing multiple digits and returns:
 - Bounding-box information when available.
 - Recognition warnings.
 
-Sequence recognition is especially sensitive to segmentation quality. Touching or overlapping digits may be merged or split incorrectly.
-
 ### 4.3 Experimental recognition research
 
 The project includes experimental work on:
@@ -153,8 +148,6 @@ The project includes experimental work on:
 - Candidate scoring.
 - Beam-search-based sequence decoding.
 - Search-budget management and path diversity.
-
-Experimental decoders are retained for comparison and research. They are not automatically treated as production-ready improvements.
 
 ### 4.4 Backend observability
 
