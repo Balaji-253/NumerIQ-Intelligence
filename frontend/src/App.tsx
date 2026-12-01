@@ -6,7 +6,12 @@ import {
   Menu, Moon, MoreHorizontal, Pencil, Settings, ShieldCheck,
   Sparkles, Trash2, Undo2, X, Zap
 } from 'lucide-react'
-import { recognizeSequence, type SequencePrediction } from './services/recognition'
+import {
+  recognizeSequence,
+  recognizeSingleDigit,
+  type SequencePrediction,
+  type SingleDigitPrediction,
+} from './services/recognition'
 import './App.css'
 
 type Page = 'Overview' | 'Handwriting Studio' | 'Dataset' | 'Evaluations' | 'Models' | 'Settings'
@@ -34,7 +39,11 @@ function App() {
   const [recognitionStatus, setRecognitionStatus] = useState('idle')
   const [recognitionError, setRecognitionError] = useState('')
   const [recognitionLatency, setRecognitionLatency] = useState<number | null>(null)
+  const [recognitionMode, setRecognitionMode] = useState<'sequence' | 'single'>('sequence')
+  const [singleRecognition, setSingleRecognition] = useState<SingleDigitPrediction | null>(null)
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null)
 
+  const uploadInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawingRef = useRef(false)
   const undoRef = useRef<ImageData[]>([])
@@ -102,13 +111,21 @@ function App() {
       if (!blob) throw new Error('Could not capture the canvas image.')
       if (requestId !== requestIdRef.current) return
 
-      const result = await recognizeSequence(blob, controller.signal)
-
-      if (requestId !== requestIdRef.current) return
-
-      setRecognition(result)
-      setRecognitionLatency(performance.now() - startedAt)
-      setRecognitionStatus(result.status)
+      if (recognitionMode === 'single') {
+        const result = await recognizeSingleDigit(blob, controller.signal)
+        if (requestId !== requestIdRef.current) return
+        setSingleRecognition(result)
+        setRecognition(null)
+        setRecognitionLatency(performance.now() - startedAt)
+        setRecognitionStatus('completed')
+      } else {
+        const result = await recognizeSequence(blob, controller.signal)
+        if (requestId !== requestIdRef.current) return
+        setRecognition(result)
+        setSingleRecognition(null)
+        setRecognitionLatency(performance.now() - startedAt)
+        setRecognitionStatus(result.status)
+      }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return
       if (requestId !== requestIdRef.current) return
@@ -118,6 +135,67 @@ function App() {
         error instanceof Error ? error.message : 'Recognition failed.',
       )
     }
+  }
+
+  async function handleImageUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setRecognitionError('Choose a PNG, JPG or WebP image.')
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setRecognitionError('Image size must be 10 MB or smaller.')
+      return
+    }
+
+    if (uploadedImage) URL.revokeObjectURL(uploadedImage)
+    setUploadedImage(URL.createObjectURL(file))
+    abortRef.current?.abort()
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    const requestId = ++requestIdRef.current
+    const startedAt = performance.now()
+
+    setRecognition(null)
+    setSingleRecognition(null)
+    setRecognitionError('')
+    setRecognitionStatus('processing')
+
+    try {
+      if (recognitionMode === 'single') {
+        const result = await recognizeSingleDigit(file, controller.signal)
+        if (requestId !== requestIdRef.current) return
+        setSingleRecognition(result)
+      } else {
+        const result = await recognizeSequence(file, controller.signal)
+        if (requestId !== requestIdRef.current) return
+        setRecognition(result)
+        setRecognitionStatus(result.status)
+      }
+      if (requestId !== requestIdRef.current) return
+      setRecognitionLatency(performance.now() - startedAt)
+      setRecognitionStatus('completed')
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return
+      if (requestId !== requestIdRef.current) return
+      setRecognitionStatus('error')
+      setRecognitionError(error instanceof Error ? error.message : 'Image recognition failed.')
+    }
+  }
+
+  function changeRecognitionMode(mode: 'single' | 'sequence') {
+    abortRef.current?.abort()
+    requestIdRef.current += 1
+    setRecognitionMode(mode)
+    setRecognition(null)
+    setSingleRecognition(null)
+    setRecognitionError('')
+    setRecognitionLatency(null)
+    setRecognitionStatus('idle')
   }
 
   function scheduleAutomaticRecognition() {
@@ -147,6 +225,7 @@ function App() {
     requestIdRef.current += 1
     setRecognitionStatus('idle')
     setRecognition(null)
+    setSingleRecognition(null)
     setRecognitionError('')
     setRecognitionLatency(null)
   }
@@ -321,6 +400,29 @@ function App() {
                     <div><h3>Drawing workspace</h3><p>Write naturally from left to right.</p></div>
                     <span className="live-indicator"><i/> CANVAS READY</span>
                   </div>
+                  <div className="upload-recognition">
+                    <div className="mode-switch" role="group" aria-label="Recognition mode">
+                      <button type="button" className={recognitionMode === 'single' ? 'mode-active' : ''} onClick={() => changeRecognitionMode('single')}>Single digit</button>
+                      <button type="button" className={recognitionMode === 'sequence' ? 'mode-active' : ''} onClick={() => changeRecognitionMode('sequence')}>Digit sequence</button>
+                    </div>
+                    <input ref={uploadInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImageUpload} hidden />
+                    <button type="button" className="tool-button upload-button" onClick={() => uploadInputRef.current?.click()}>
+                      <FileImage size={16}/> Upload image (PNG, JPG, WebP)
+                    </button>
+                    {uploadedImage && (
+                      <div className="upload-preview">
+                        <img src={uploadedImage} alt="Uploaded handwriting preview" />
+                        <button type="button" className="tool-button" onClick={() => {
+                          URL.revokeObjectURL(uploadedImage)
+                          setUploadedImage(null)
+                          setRecognition(null)
+                          setSingleRecognition(null)
+                          setRecognitionStatus('idle')
+                          setRecognitionError('')
+                        }}>Remove image</button>
+                      </div>
+                    )}
+                  </div>
                   <div className="drawing-paper">
                     <div className="paper-guides"><span/><span/><span/></div>
                     <canvas ref={canvasRef} width={1200} height={480}
@@ -383,7 +485,9 @@ function App() {
                       <div className="result-heading">
                         <strong>Recognition result</strong>
                         {recognitionLatency !== null && (
-                          <span>{recognitionLatency.toFixed(1)} ms</span>
+                          <span className="result-latency">
+                            {recognitionLatency.toFixed(1)} ms
+                          </span>
                         )}
                       </div>
 
@@ -396,14 +500,27 @@ function App() {
                       {recognitionError && (
                         <p className="result-error">{recognitionError}</p>
                       )}
+                      {singleRecognition && (
+                        <div className="single-digit-result">
+                          <span>Predicted digit</span>
+                          <strong>{singleRecognition.digit}</strong>
+                          <small>Confidence: {(singleRecognition.confidence * 100).toFixed(2)}%</small>
+                          {singleRecognition.is_uncertain && <small className="result-warning">Prediction is uncertain.</small>}
+                          <small>{singleRecognition.model} · {singleRecognition.inference_device} · {singleRecognition.latency_ms.toFixed(1)} ms</small>
+                        </div>
+                      )}
                       {recognition && (
                         <>
                           <div className="recognized-sequence">
                             {recognition.sequence || 'No digits detected'}
                           </div>
                           <div className="result-meta">
-                            {recognition.digit_count} digit(s) detected
-                            <span>{recognition.status.replaceAll('_', ' ')}</span>
+                            <span className="detected-count">
+                              {recognition.digit_count} digit(s) detected
+                            </span>
+                            <span className="recognition-status">
+                              {recognition.status.replaceAll('_', ' ')}
+                            </span>
                           </div>
                           {recognition.digits.length > 0 && (
                             <div className="digit-results">

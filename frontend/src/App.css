@@ -23,3 +23,326 @@
 @media(max-width:1100px){.page-content{padding:28px 25px 38px}.topbar{padding:0 25px}.sidebar{width:235px}.main-area{margin-left:235px;width:calc(100% - 235px)}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-art{right:1%}.studio-layout{grid-template-columns:minmax(0,1.4fr) minmax(240px,.9fr)}}
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .25s ease;width:265px}.sidebar-open{transform:translateX(0)}.mobile-overlay{display:block;position:fixed;inset:0;background:#10182b80;border:0;z-index:25}.sidebar-close{display:grid;margin-left:auto;color:#9eabc0}.main-area{margin-left:0;width:100%}.mobile-menu-button{display:grid}.topbar{height:60px;padding:0 15px}.topbar-left{gap:8px}.topbar-actions{gap:8px}.environment{font-size:7px}.page-content{padding:25px 16px 32px}.welcome-banner{padding:24px 21px;min-height:220px}.welcome-art{opacity:.23;right:-35px}.welcome-content{max-width:100%}.welcome-content p{max-width:340px}.content-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:1fr}.studio-layout{grid-template-columns:1fr}.footer{padding:0 16px;font-size:8px}.page-heading h1{font-size:24px}}
 @media(max-width:440px){.stats-grid{grid-template-columns:1fr 1fr;gap:8px}.stat-card{padding:12px}.stat-value{font-size:20px}.stat-top{font-size:9px}.stat-icon{width:28px;height:28px}.benchmark-tag{font-size:7px}.section-heading{align-items:flex-start;gap:8px}.welcome-content h2{font-size:25px}.welcome-content p{font-size:10px}.topbar-actions{gap:3px}.environment{letter-spacing:0}.mini-metrics{gap:5px}.mini-metrics span{font-size:7px}.mini-metrics strong{font-size:10px}.footer>span:last-child{gap:5px}}
+
+/* NumerIQ: high-visibility recognition output */
+.recognized-sequence {
+  color: #dc2626 !important;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 2px;
+  overflow-wrap: anywhere;
+}
+
+.digit-result strong {
+  color: #dc2626 !important;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+
+/* Recognition mode and image upload */
+.upload-recognition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f0eff8;
+  border-radius: 8px;
+}
+
+.mode-switch button {
+  border: 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: transparent;
+  color: #667085;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-switch button.mode-active {
+  background: #fff;
+  color: #6555cf;
+  box-shadow: 0 1px 4px #00000012;
+}
+
+.upload-preview {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid #e8ebf2;
+  border-radius: 8px;
+}
+
+.upload-preview img {
+  max-width: 180px;
+  max-height: 130px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.single-digit-result {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.single-digit-result > span {
+  color: #8290a4;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.single-digit-result > strong {
+  color: #dc2626;
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.single-digit-result > small {
+  color: #8290a4;
+  font-size: 10px;
+}
+
+.single-digit-result .result-warning {
+  color: #c58b29;
+}
+
+
+
+/* NumerIQ recognition result layout refinement */
+.recognition-result .result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.recognition-result .result-latency {
+  color: #8290a4;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recognition-result .result-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.recognition-result .detected-count {
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recognition-result .recognition-status {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #5145cd;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* NumerIQ recognition controls production refinement */
+
+.recognition-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.recognition-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 13px;
+  background: #f8f9fc;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+}
+
+.recognition-mode > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.recognition-mode strong {
+  color: #29364c;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.recognition-mode small {
+  color: #8995a7;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.switch-control {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.switch-control input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  background: #cbd2df;
+  border-radius: 20px;
+  transition: background .2s ease;
+}
+
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #00000025;
+  transition: transform .2s ease;
+}
+
+.switch-control input:checked + .switch-slider {
+  background: #7060dc;
+}
+
+.switch-control input:checked + .switch-slider::before {
+  transform: translateX(18px);
+}
+
+.switch-control input:focus-visible + .switch-slider {
+  outline: 3px solid #c8c0ff;
+  outline-offset: 3px;
+}
+
+.recognition-controls > .full-button {
+  min-height: 42px;
+  width: 100%;
+}
+
+.recognition-controls > .full-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.recognition-result {
+  min-width: 0;
+  margin-top: 2px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f5;
+}
+
+.recognition-result .result-heading strong {
+  color: #29364c;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.recognition-result .result-message,
+.recognition-result .result-error {
+  margin: 12px 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.recognition-result .result-message {
+  color: #8995a7;
+}
+
+.recognition-result .result-error {
+  color: #d14355;
+}
+
+.recognition-result .result-warning {
+  color: #b47b27;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.recognition-result .digit-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.recognition-result .digit-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px;
+  background: #f8f9fc;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+}
+
+.recognition-result .digit-result span {
+  color: #66748a;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.recognition-result .digit-result small {
+  color: #b47b27;
+  font-size: 9px;
+}
+
+@media (max-width: 440px) {
+  .recognition-mode {
+    padding: 10px;
+  }
+
+  .recognition-result .recognized-sequence {
+    font-size: 27px;
+    letter-spacing: 1px;
+  }
+
+  .recognition-result .digit-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
